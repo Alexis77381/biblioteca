@@ -1,16 +1,21 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import user_passes_test
+from functools import wraps
 from django.contrib import messages
-from .models import Book, Author
-from .forms import BookForm
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
 from orders.models import Order
+from .forms import BookForm
+from .models import Author, Book
 
 
-def is_superuser(user):
-    return user.is_authenticated and user.is_superuser
+def superuser_required(view_func):
+    @wraps(view_func)
+    @login_required(login_url='accounts:login')
+    def _wrapped_view(request, *args, **kwargs):
+        if not request.user.is_superuser:
+            return render(request, 'catalog/403_superuser.html', status=403)
+        return view_func(request, *args, **kwargs)
 
-
-superuser_required = user_passes_test(is_superuser, login_url='accounts:login')
+    return _wrapped_view
 
 
 def book_list(request):
