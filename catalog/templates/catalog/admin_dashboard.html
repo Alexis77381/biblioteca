@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Administrativo - Librería Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Menú de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'admin_dashboard' %}">📊 Panel Admin</a>
+            <div class="navbar-nav me-auto">
+                <a class="nav-link active" href="{% url 'admin_dashboard' %}">Dashboard</a>
+                <a class="nav-link" href="{% url 'book_manage_list' %}">Gestionar Libros (CRUD)</a>
+                <a class="nav-link" href="{% url 'book_create' %}">+ Nuevo Libro</a>
+                <a class="nav-link" href="{% url 'book_list' %}">Ver Catálogo</a>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="text-light me-3">Admin: <strong>{{ user.username }}</strong></span>
+                <form action="{% url 'accounts:logout' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Salir</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Dashboard Administrativo</h1>
+            <a href="{% url 'book_create' %}" class="btn btn-primary">+ Registrar Libro</a>
+        </div>
+
+        <!-- Tarjetas de indicadores y conteo de registros -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-primary">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase">Libros Registrados</h6>
+                        <h2 class="fw-bold text-primary mb-0">{{ total_books }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-success">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase">Autores</h6>
+                        <h2 class="fw-bold text-success mb-0">{{ total_authors }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-info">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase">Pedidos Totales</h6>
+                        <h2 class="fw-bold text-info mb-0">{{ total_orders }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-warning">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase">Stock Bajo (≤ 3)</h6>
+                        <h2 class="fw-bold text-warning mb-0">{{ low_stock_books }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimos libros registrados -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Últimos libros agregados</h5>
+                <a href="{% url 'book_manage_list' %}" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Título</th>
+                            <th>Autor</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in recent_books %}
+                            <tr>
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author.name }}</td>
+                                <td>${{ book.price }}</td>
+                                <td>{{ book.stock }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No hay libros registrados.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
