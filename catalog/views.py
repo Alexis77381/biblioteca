@@ -28,6 +28,7 @@ def admin_dashboard(request):
     total_books = Book.objects.count()
     total_authors = Author.objects.count()
     total_orders = Order.objects.count()
+    paid_orders = Order.objects.filter(paid=True).count()
     low_stock_books = Book.objects.filter(stock__lte=3).count()
     recent_books = Book.objects.select_related('author').order_by('-created_at')[:5]
 
@@ -35,6 +36,7 @@ def admin_dashboard(request):
         'total_books': total_books,
         'total_authors': total_authors,
         'total_orders': total_orders,
+        'paid_orders': paid_orders,
         'low_stock_books': low_stock_books,
         'recent_books': recent_books,
     }

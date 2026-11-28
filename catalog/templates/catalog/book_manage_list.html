@@ -13,9 +13,12 @@
             <a class="navbar-brand" href="{% url 'admin_dashboard' %}">📊 Panel Admin</a>
             <div class="navbar-nav me-auto">
                 <a class="nav-link" href="{% url 'admin_dashboard' %}">Dashboard</a>
-                <a class="nav-link active" href="{% url 'book_manage_list' %}">Gestionar Libros (CRUD)</a>
+                <a class="nav-link active" href="{% url 'book_manage_list' %}">Módulo Libros (CRUD)</a>
                 <a class="nav-link" href="{% url 'book_create' %}">+ Nuevo Libro</a>
                 <a class="nav-link" href="{% url 'book_list' %}">Ver Catálogo</a>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark">Superusuario: {{ user.username }}</span>
             </div>
         </div>
     </nav>

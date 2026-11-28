@@ -24,8 +24,10 @@
                 {% if user.is_authenticated %}
                     {% if user.is_superuser %}
                         <a href="{% url 'admin_dashboard' %}" class="btn btn-warning btn-sm fw-bold text-dark">📊 Dashboard Admin</a>
+                        <span class="badge bg-warning text-dark">Superusuario: {{ user.username }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Usuario: {{ user.username }}</span>
                     {% endif %}
-                    <span class="text-white">Hola, {{ user.username }}</span>
                     <form action="{% url 'accounts:logout' %}" method="post" class="d-inline m-0">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-outline-danger btn-sm">Salir</button>
