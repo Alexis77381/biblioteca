@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
@@ -15,13 +16,18 @@ def _get_or_create_user_cart(user):
 @login_required(login_url='accounts:login')
 def cart_detail(request):
     cart = _get_or_create_user_cart(request.user)
-    items = cart.items.select_related('book', 'book__author').order_by('-added_at')
+    items = list(cart.items.select_related('book', 'book__author').order_by('-added_at'))
+    general_subtotal = sum((item.subtotal for item in items), Decimal('0.00'))
+    total_purchase = general_subtotal
+
     return render(
         request,
         'cart/cart_detail.html',
         {
             'cart': cart,
             'items': items,
+            'general_subtotal': general_subtotal,
+            'total_purchase': total_purchase,
         },
     )
 
@@ -70,10 +76,58 @@ def cart_add(request, book_id):
 
 @login_required(login_url='accounts:login')
 @require_POST
+def cart_update_quantity(request, item_id):
+    cart = _get_or_create_user_cart(request.user)
+    item = get_object_or_404(CartItem, pk=item_id, cart=cart)
+    book = item.book
+
+    action = request.POST.get('action', '').strip()
+    raw_quantity = request.POST.get('quantity', '').strip()
+
+    if action == 'increment':
+        new_quantity = item.quantity + 1
+    elif action == 'decrement':
+        new_quantity = item.quantity - 1
+    else:
+        try:
+            new_quantity = int(raw_quantity)
+        except (TypeError, ValueError):
+            messages.error(request, 'Ingresa una cantidad numérica válida.')
+            return redirect('cart:cart_detail')
+
+    if new_quantity <= 0:
+        messages.warning(
+            request,
+            'La cantidad debe ser mayor que 0. Si deseas quitar el producto, usa el botón Eliminar.',
+        )
+        return redirect('cart:cart_detail')
+
+    if book.stock <= 0:
+        messages.error(request, f'"{book.title}" ya no cuenta con existencias disponibles.')
+        return redirect('cart:cart_detail')
+
+    if new_quantity > book.stock:
+        messages.warning(
+            request,
+            f'La cantidad solicitada ({new_quantity}) supera las existencias disponibles de "{book.title}" ({book.stock}).',
+        )
+        return redirect('cart:cart_detail')
+
+    item.quantity = new_quantity
+    item.save(update_fields=['quantity'])
+    messages.success(
+        request,
+        f'Cantidad de "{book.title}" actualizada a {item.quantity}. Totales recalculados.',
+    )
+    return redirect('cart:cart_detail')
+
+
+@login_required(login_url='accounts:login')
+@require_POST
 def cart_remove(request, item_id):
     cart = _get_or_create_user_cart(request.user)
     item = get_object_or_404(CartItem, pk=item_id, cart=cart)
     book_title = item.book.title
     item.delete()
-    messages.success(request, f'Se eliminó "{book_title}" de tu carrito.')
+    messages.success(request, f'Se eliminó "{book_title}" del carrito y se actualizaron los totales.')
     return redirect('cart:cart_detail')
