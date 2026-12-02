@@ -1,0 +1,73 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}Mi Carrito - Librería Online{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">🛒 Mi Carrito de Compras</h1>
+        <p class="text-muted mb-0">Cuenta: <strong>{{ request.user.username }}</strong></p>
+    </div>
+    <a href="{% url 'book_list' %}" class="btn btn-outline-primary">← Seguir comprando</a>
+</div>
+
+{% if items %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Libro</th>
+                        <th>Autor</th>
+                        <th>Precio unitario</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td class="fw-semibold">
+                                <a href="{% url 'book_detail' item.book.pk %}" class="text-decoration-none text-dark">
+                                    {{ item.book.title }}
+                                </a>
+                            </td>
+                            <td>{{ item.book.author.name }}</td>
+                            <td>${{ item.price_at_addition }}</td>
+                            <td>
+                                <span class="badge bg-secondary fs-6">{{ item.quantity }}</span>
+                            </td>
+                            <td class="text-success fw-bold">${{ item.subtotal }}</td>
+                            <td class="text-end">
+                                <form action="{% url 'cart:cart_remove' item.pk %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+            <div>
+                <div class="text-muted small">Total de unidades: <strong>{{ cart.total_items }}</strong></div>
+                <div class="h4 mb-0">Total a pagar: <span class="text-success fw-bold">${{ cart.total_price }}</span></div>
+            </div>
+            <a href="{% url 'book_list' %}" class="btn btn-success btn-lg">Continuar explorando</a>
+        </div>
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm text-center p-5">
+        <h2 class="h4 text-muted mb-2">Tu carrito está vacío</h2>
+        <p class="text-muted mb-4">Agrega libros disponibles desde el catálogo para verlos aquí.</p>
+        <div>
+            <a href="{% url 'book_list' %}" class="btn btn-primary">Ir al catálogo</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

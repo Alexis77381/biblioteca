@@ -1,9 +1,10 @@
 from django.urls import path
-from .views import cart_add, cart_detail
+from . import views
 
 app_name = 'cart'
 
 urlpatterns = [
-    path('', cart_detail, name='cart_detail'),
-    path('add/<int:book_id>/', cart_add, name='cart_add'),
+    path('', views.cart_detail, name='cart_detail'),
+    path('agregar/<int:book_id>/', views.cart_add, name='cart_add'),
+    path('eliminar/<int:item_id>/', views.cart_remove, name='cart_remove'),
 ]

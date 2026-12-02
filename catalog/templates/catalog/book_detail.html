@@ -42,11 +42,20 @@
 
             <div class="d-flex flex-wrap gap-2">
                 {% if book.stock > 0 %}
-                    <a href="{% url 'cart:cart_add' book.id %}" class="btn btn-success btn-lg">
-                        🛒 Añadir al carrito
-                    </a>
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'cart:cart_add' book.pk %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-lg">
+                                🛒 Agregar al carrito
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">
+                            Inicia sesión para agregar al carrito
+                        </a>
+                    {% endif %}
                 {% else %}
-                    <button type="button" class="btn btn-secondary btn-lg" disabled>Sin stock disponible</button>
+                    <button type="button" class="btn btn-secondary btn-lg" disabled>No disponible</button>
                 {% endif %}
 
                 {% if user.is_authenticated and user.is_superuser %}
