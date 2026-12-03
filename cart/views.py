@@ -1,22 +1,31 @@
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from catalog.models import Book
 from .models import Cart, CartItem
 
 
-def _get_or_create_user_cart(user):
+def _get_user_cart(user):
     cart, _ = Cart.objects.get_or_create(user=user)
     return cart
 
 
+def _get_owned_cart_item(user, item_id):
+    cart = _get_user_cart(user)
+    return get_object_or_404(CartItem, pk=item_id, cart=cart)
+
+
 @login_required(login_url='accounts:login')
 def cart_detail(request):
-    cart = _get_or_create_user_cart(request.user)
-    items = list(cart.items.select_related('book', 'book__author').order_by('-added_at'))
+    cart = _get_user_cart(request.user)
+    items = list(
+        CartItem.objects.filter(cart=cart)
+        .select_related('book', 'book__author')
+        .order_by('-added_at')
+    )
     general_subtotal = sum((item.subtotal for item in items), Decimal('0.00'))
     total_purchase = general_subtotal
 
@@ -41,35 +50,41 @@ def cart_add(request, book_id):
         messages.error(request, f'"{book.title}" no está disponible en este momento.')
         return redirect(request.META.get('HTTP_REFERER', 'book_list'))
 
-    cart = _get_or_create_user_cart(request.user)
-    item, created = CartItem.objects.get_or_create(
-        cart=cart,
-        book=book,
-        defaults={
-            'quantity': 1,
-            'price_at_addition': book.price,
-        },
-    )
+    cart = _get_user_cart(request.user)
 
-    if not created:
-        if item.quantity + 1 > book.stock:
-            messages.warning(
-                request,
-                f'Solo hay {book.stock} unidades disponibles de "{book.title}".',
-            )
-            return redirect(request.META.get('HTTP_REFERER', 'cart:cart_detail'))
-        item.quantity += 1
-        try:
-            item.save(update_fields=['quantity'])
-        except IntegrityError:
-            messages.error(request, 'No se pudo actualizar la cantidad en el carrito.')
-            return redirect(request.META.get('HTTP_REFERER', 'cart:cart_detail'))
-        messages.success(
-            request,
-            f'Se incrementó la cantidad de "{book.title}" en tu carrito (total: {item.quantity}).',
+    with transaction.atomic():
+        item, created = CartItem.objects.select_for_update().get_or_create(
+            cart=cart,
+            book=book,
+            defaults={
+                'quantity': 1,
+                'price_at_addition': book.price,
+            },
         )
-    else:
-        messages.success(request, f'"{book.title}" se agregó correctamente a tu carrito.')
+
+        if not created:
+            if item.quantity + 1 > book.stock:
+                messages.warning(
+                    request,
+                    f'Solo hay {book.stock} unidades disponibles de "{book.title}".',
+                )
+                return redirect(request.META.get('HTTP_REFERER', 'cart:cart_detail'))
+
+            item.quantity += 1
+            try:
+                item.save(update_fields=['quantity'])
+            except IntegrityError:
+                messages.error(request, 'No se pudo actualizar la cantidad en el carrito.')
+                return redirect(request.META.get('HTTP_REFERER', 'cart:cart_detail'))
+
+            cart.save(update_fields=['updated_at'])
+            messages.success(
+                request,
+                f'Se incrementó la cantidad de "{book.title}" en tu carrito (total: {item.quantity}).',
+            )
+        else:
+            cart.save(update_fields=['updated_at'])
+            messages.success(request, f'"{book.title}" se agregó correctamente a tu carrito.')
 
     return redirect(request.META.get('HTTP_REFERER', 'book_list'))
 
@@ -77,8 +92,7 @@ def cart_add(request, book_id):
 @login_required(login_url='accounts:login')
 @require_POST
 def cart_update_quantity(request, item_id):
-    cart = _get_or_create_user_cart(request.user)
-    item = get_object_or_404(CartItem, pk=item_id, cart=cart)
+    item = _get_owned_cart_item(request.user, item_id)
     book = item.book
 
     action = request.POST.get('action', '').strip()
@@ -113,11 +127,19 @@ def cart_update_quantity(request, item_id):
         )
         return redirect('cart:cart_detail')
 
-    item.quantity = new_quantity
-    item.save(update_fields=['quantity'])
+    with transaction.atomic():
+        locked_item = get_object_or_404(
+            CartItem.objects.select_for_update(),
+            pk=item.pk,
+            cart__user=request.user,
+        )
+        locked_item.quantity = new_quantity
+        locked_item.save(update_fields=['quantity'])
+        locked_item.cart.save(update_fields=['updated_at'])
+
     messages.success(
         request,
-        f'Cantidad de "{book.title}" actualizada a {item.quantity}. Totales recalculados.',
+        f'Cantidad de "{book.title}" actualizada a {new_quantity}.',
     )
     return redirect('cart:cart_detail')
 
@@ -125,9 +147,18 @@ def cart_update_quantity(request, item_id):
 @login_required(login_url='accounts:login')
 @require_POST
 def cart_remove(request, item_id):
-    cart = _get_or_create_user_cart(request.user)
-    item = get_object_or_404(CartItem, pk=item_id, cart=cart)
+    item = _get_owned_cart_item(request.user, item_id)
     book_title = item.book.title
-    item.delete()
-    messages.success(request, f'Se eliminó "{book_title}" del carrito y se actualizaron los totales.')
+
+    with transaction.atomic():
+        locked_item = get_object_or_404(
+            CartItem.objects.select_for_update(),
+            pk=item.pk,
+            cart__user=request.user,
+        )
+        cart = locked_item.cart
+        locked_item.delete()
+        cart.save(update_fields=['updated_at'])
+
+    messages.success(request, f'Se eliminó "{book_title}" de tu carrito.')
     return redirect('cart:cart_detail')
