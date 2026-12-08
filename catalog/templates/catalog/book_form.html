@@ -1,47 +1,46 @@
 {% extends 'catalog/base.html' %}
 
-{% block title %}{{ form_title }} - Librería Online{% endblock %}
+{% block title %}{{ title }} - Librería Online{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-12 col-md-9 col-lg-7">
-        <div class="mb-3">
-            <a href="{% url 'book_manage_list' %}" class="btn btn-outline-secondary btn-sm">← Volver a la tabla de libros</a>
+    <div class="col-12 col-lg-8">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <h1 class="h2 fw-bold mb-0">{{ title }}</h1>
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-light btn-sm">← Volver al Dashboard</a>
         </div>
 
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h1 class="h4 mb-0">{{ form_title }}</h1>
-            </div>
-            <div class="card-body p-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-md-5">
                 <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
                         <div class="alert alert-danger">
-                            {{ form.non_field_errors }}
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
                         </div>
                     {% endif %}
 
-                    <div class="row g-3">
-                        {% for field in form %}
-                            <div class="col-12 {% if field.name == 'price' or field.name == 'stock' %}col-sm-6{% endif %}">
-                                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.errors %}
-                                    <div class="text-danger small mt-1">
-                                        {{ field.errors|striptags }}
-                                    </div>
-                                {% endif %}
-                            </div>
-                        {% endfor %}
-                    </div>
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text text-muted small">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
 
-                    <hr class="my-4">
-
-                    <div class="d-flex justify-content-end flex-wrap gap-2">
-                        <a href="{% url 'book_manage_list' %}" class="btn btn-secondary">Cancelar</a>
-                        <button type="submit" class="btn btn-primary">{{ button_text }}</button>
+                    <div class="d-flex justify-content-end gap-2 pt-3 mt-4" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary px-4">Guardar cambios</button>
                     </div>
                 </form>
             </div>

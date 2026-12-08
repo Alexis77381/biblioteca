@@ -7,27 +7,171 @@
     <title>{% block title %}Librería Online{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bg-main: #121417;
+            --bg-surface: #1b1f24;
+            --bg-surface-elevated: #232830;
+            --border-subtle: rgba(255, 255, 255, 0.09);
+            --text-primary: #f1f3f5;
+            --text-muted: #9aa4b2;
+            --accent: #e5a93c;
+            --accent-hover: #f0b84d;
+        }
+
         body {
-            background-color: #f8f9fa;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
+
         main {
             flex: 1 0 auto;
         }
+
+        .navbar {
+            background-color: rgba(18, 20, 23, 0.94) !important;
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: 14px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(229, 169, 60, 0.45) !important;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        .card-header,
+        .card-footer {
+            background-color: var(--bg-surface-elevated) !important;
+            border-color: var(--border-subtle) !important;
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+        }
+
+        .form-control::placeholder {
+            color: #7c8694;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 0.2rem rgba(229, 169, 60, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #141619;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #141619;
+        }
+
+        .btn-outline-light,
+        .btn-outline-secondary,
+        .btn-outline-primary,
+        .btn-outline-danger,
+        .btn-success,
+        .btn-outline-success,
+        .btn-outline-dark,
+        .btn {
+            border-radius: 10px;
+        }
+
+        .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text-primary);
+            --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+            --bs-table-hover-color: var(--text-primary);
+            --bs-table-border-color: var(--border-subtle);
+        }
+
+        .table thead th {
+            background-color: var(--bg-surface-elevated);
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .pagination .page-link {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #141619;
+            font-weight: 700;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background-color: #15181c;
+            color: #647080;
+            border-color: var(--border-subtle);
+        }
+
         .book-img {
-            height: 240px;
+            height: 250px;
             object-fit: cover;
             width: 100%;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+        }
+
+        .book-placeholder {
+            background: linear-gradient(135deg, #252b34, #181c22);
+            color: #9aa4b2;
+            height: 250px;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+        }
+
+        footer {
+            background-color: #0e1013;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="{% url 'book_list' %}">📚 Librería Online</a>
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'book_list' %}">
+                <span>📚</span>
+                <span>Librería Online</span>
+            </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Menú">
                 <span class="navbar-toggler-icon"></span>
@@ -44,7 +188,7 @@
                         </li>
                         {% if user.is_superuser %}
                             <li class="nav-item">
-                                <a class="nav-link text-warning" href="{% url 'admin_dashboard' %}">Dashboard Admin</a>
+                                <a class="nav-link fw-semibold" style="color: var(--accent);" href="{% url 'admin_dashboard' %}">Dashboard Admin</a>
                             </li>
                         {% endif %}
                     {% endif %}
@@ -52,8 +196,8 @@
 
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     {% if user.is_authenticated %}
-                        <span class="navbar-text text-light small me-1">
-                            Hola, <strong>{{ user.username }}</strong>
+                        <span class="navbar-text small me-1" style="color: var(--text-muted);">
+                            Hola, <strong style="color: var(--text-primary);">{{ user.username }}</strong>
                         </span>
                         <form action="{% url 'accounts:logout' %}" method="post" class="d-inline m-0">
                             {% csrf_token %}
@@ -82,8 +226,8 @@
     <main class="container my-4">
         {% block content %}{% endblock %}
     </main>
-#
-    <footer class="bg-dark text-light py-3 mt-auto">
+
+    <footer class="py-3 mt-auto">
         <div class="container text-center small">
             Librería Online · Proyecto Django
         </div>

@@ -3,64 +3,93 @@
 {% block title %}{{ book.title }} - Librería Online{% endblock %}
 
 {% block content %}
-<div class="mb-3">
-    <a href="{% url 'book_list' %}" class="btn btn-outline-secondary btn-sm">← Volver al catálogo</a>
+<div class="mb-4">
+    <a href="{% url 'book_list' %}" class="btn btn-outline-light btn-sm">← Volver al catálogo</a>
 </div>
 
-<div class="card border-0 shadow-sm p-3 p-md-4">
-    <div class="row g-4 align-items-center">
-        <div class="col-md-4 text-center">
+<div class="card shadow-sm">
+    <div class="row g-0">
+        <div class="col-12 col-md-5">
             {% if book.cover_image %}
-                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="img-fluid rounded shadow-sm" style="max-height: 400px; object-fit: cover;">
+                <img
+                    src="{{ book.cover_image.url }}"
+                    alt="{{ book.title }}"
+                    class="img-fluid w-100 h-100"
+                    style="min-height: 340px; max-height: 460px; object-fit: cover; border-top-left-radius: 14px; border-bottom-left-radius: 14px;"
+                >
             {% else %}
-                <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center mx-auto" style="height: 300px;">
-                    <span>Sin Portada Disponible</span>
+                <div
+                    class="d-flex align-items-center justify-content-center h-100 book-placeholder"
+                    style="min-height: 340px; border-top-left-radius: 14px; border-bottom-left-radius: 14px;"
+                >
+                    <span>Sin Portada</span>
                 </div>
             {% endif %}
         </div>
 
-        <div class="col-md-8">
-            <h1 class="h2 mb-2">{{ book.title }}</h1>
-            <p class="text-muted fs-6 mb-3">Autor: <strong>{{ book.author.name }}</strong></p>
-
-            <div class="d-flex align-items-center gap-3 mb-3">
-                <span class="h3 text-success fw-bold mb-0">${{ book.price }}</span>
-                {% if book.stock > 0 %}
-                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
-                        En stock ({{ book.stock }} disponibles)
+        <div class="col-12 col-md-7">
+            <div class="card-body p-4 p-md-5 d-flex flex-column h-100">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge rounded-pill" style="background-color: rgba(229,169,60,0.14); color: #f0b84d; border: 1px solid rgba(229,169,60,0.3);">
+                        {{ book.category.name|default:"General" }}
                     </span>
-                {% else %}
-                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
-                        Agotado
-                    </span>
-                {% endif %}
-            </div>
 
-            <hr>
-            <h2 class="h6 text-uppercase text-muted">Sinopsis</h2>
-            <p class="mb-4">{{ book.description }}</p>
-
-            <div class="d-flex flex-wrap gap-2">
-                {% if book.stock > 0 %}
-                    {% if user.is_authenticated %}
-                        <form action="{% url 'cart:cart_add' book.pk %}" method="post" class="d-inline">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-success btn-lg">
-                                🛒 Agregar al carrito
-                            </button>
-                        </form>
+                    {% if book.stock == 0 %}
+                        <span class="badge rounded-pill bg-danger">Agotado</span>
+                    {% elif book.stock <= 3 %}
+                        <span class="badge rounded-pill bg-warning text-dark">Stock bajo ({{ book.stock }})</span>
                     {% else %}
-                        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">
-                            Inicia sesión para agregar al carrito
-                        </a>
+                        <span class="badge rounded-pill text-bg-dark border border-success text-success">
+                            Stock disponible: {{ book.stock }}
+                        </span>
                     {% endif %}
-                {% else %}
-                    <button type="button" class="btn btn-secondary btn-lg" disabled>No disponible</button>
-                {% endif %}
+                </div>
 
-                {% if user.is_authenticated and user.is_superuser %}
-                    <a href="{% url 'book_update' book.pk %}" class="btn btn-warning btn-lg">✏️ Editar Libro</a>
-                {% endif %}
+                <h1 class="h2 fw-bold mb-2">{{ book.title }}</h1>
+                <p class="text-muted mb-4">Autor: <strong class="text-light">{{ book.author.name }}</strong></p>
+
+                <div class="fs-3 fw-bold mb-4" style="color: #f0b84d;">${{ book.price }}</div>
+
+                <p class="mb-4" style="color: #cbd5e1; line-height: 1.65;">
+                    {{ book.description|default:"Sin descripción disponible para este título." }}
+                </p>
+
+                <div class="mt-auto pt-3" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                    {% if book.stock > 0 %}
+                        {% if user.is_authenticated %}
+                            <form action="{% url 'cart:cart_add' book.pk %}" method="post" class="d-flex gap-2 align-items-center" style="max-width: 300px;">
+                                {% csrf_token %}
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    value="1"
+                                    min="1"
+                                    max="{{ book.stock }}"
+                                    class="form-control"
+                                    style="width: 90px;"
+                                >
+                                <button type="submit" class="btn btn-success fw-semibold flex-grow-1">
+                                    🛒 Agregar al carrito
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+                                Inicia sesión para agregar al carrito
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-danger mb-0">
+                            Este libro está agotado por el momento.
+                        </div>
+                    {% endif %}
+
+                    {% if user.is_authenticated and user.is_superuser %}
+                        <div class="d-flex gap-2 mt-4">
+                            <a href="{% url 'book_update' book.pk %}" class="btn btn-outline-light btn-sm">Editar libro</a>
+                            <a href="{% url 'book_delete' book.pk %}" class="btn btn-outline-danger btn-sm">Eliminar libro</a>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
