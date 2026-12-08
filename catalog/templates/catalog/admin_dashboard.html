@@ -6,62 +6,71 @@
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
         <h1 class="h2 mb-1">Dashboard Administrativo</h1>
-        <p class="text-muted mb-0">Resumen general de registros, inventario y accesos de administración.</p>
+        <p class="text-muted mb-0">Resumen de inventario, categorías y usuarios del sistema.</p>
     </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'book_create' %}" class="btn btn-primary">+ Registrar Libro</a>
-        <a href="{% url 'book_manage_list' %}" class="btn btn-outline-dark">📋 Tabla de Libros</a>
+    <a href="{% url 'book_create' %}" class="btn btn-primary">+ Nuevo Libro</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <span class="text-muted small d-block">Total de productos registrados</span>
+                <span class="fs-2 fw-bold text-primary">{{ total_books }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <span class="text-muted small d-block">Total de categorías</span>
+                <span class="fs-2 fw-bold text-info">{{ total_categories }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <span class="text-muted small d-block">Total de usuarios registrados</span>
+                <span class="fs-2 fw-bold text-dark">{{ total_users }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <span class="text-muted small d-block">Productos con existencias disponibles</span>
+                <span class="fs-2 fw-bold text-success">{{ available_books }}</span>
+                <small class="text-muted d-block">Unidades totales: {{ total_stock }}</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <span class="text-muted small d-block">Stock bajo (1 a 3 unidades)</span>
+                <span class="fs-2 fw-bold text-warning">{{ low_stock_books }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <span class="text-muted small d-block">Stock agotado (0 unidades)</span>
+                <span class="fs-2 fw-bold text-danger">{{ out_of_stock_books }}</span>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Tarjetas de resumen e indicadores -->
-<div class="row g-3 g-md-4 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card shadow-sm border-0 border-start border-4 border-primary h-100">
-            <div class="card-body">
-                <div class="text-muted small text-uppercase fw-semibold">Libros (Books)</div>
-                <div class="display-6 fw-bold text-primary my-1">{{ total_books }}</div>
-                <a href="{% url 'book_manage_list' %}" class="btn btn-link btn-sm p-0 text-decoration-none">Administrar →</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
-            <div class="card-body">
-                <div class="text-muted small text-uppercase fw-semibold">Autores (Authors)</div>
-                <div class="display-6 fw-bold text-success my-1">{{ total_authors }}</div>
-                <a href="{% url 'admin:index' %}" class="btn btn-link btn-sm p-0 text-decoration-none">Ver en Admin →</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="card shadow-sm border-0 border-start border-4 border-info h-100">
-            <div class="card-body">
-                <div class="text-muted small text-uppercase fw-semibold">Pedidos (Orders)</div>
-                <div class="display-6 fw-bold text-info my-1">{{ total_orders }}</div>
-                <span class="small text-muted">Pagados: <strong>{{ paid_orders }}</strong></span>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="card shadow-sm border-0 border-start border-4 border-warning h-100">
-            <div class="card-body">
-                <div class="text-muted small text-uppercase fw-semibold">Stock Bajo (≤ 3)</div>
-                <div class="display-6 fw-bold text-warning my-1">{{ low_stock_books }}</div>
-                <span class="small text-muted">Requieren reposición</span>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Tabla responsiva de últimos libros -->
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h2 class="h5 mb-0">Últimos libros agregados</h2>
-        <a href="{% url 'book_manage_list' %}" class="btn btn-sm btn-outline-primary">Ver gestión completa</a>
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Listado de libros</h5>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -69,25 +78,36 @@
                 <tr>
                     <th>Título</th>
                     <th>Autor</th>
+                    <th>Categoría</th>
                     <th>Precio</th>
                     <th>Stock</th>
-                    <th class="text-end">Acción</th>
+                    <th class="text-end">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                {% for book in recent_books %}
+                {% for book in books %}
                     <tr>
                         <td class="fw-semibold">{{ book.title }}</td>
                         <td>{{ book.author.name }}</td>
-                        <td class="text-success fw-semibold">${{ book.price }}</td>
-                        <td>{{ book.stock }}</td>
+                        <td>{{ book.category.name|default:"Sin categoría" }}</td>
+                        <td>${{ book.price }}</td>
+                        <td>
+                            {% if book.stock == 0 %}
+                                <span class="badge bg-danger">Agotado (0)</span>
+                            {% elif book.stock <= 3 %}
+                                <span class="badge bg-warning text-dark">Stock bajo ({{ book.stock }})</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ book.stock }}</span>
+                            {% endif %}
+                        </td>
                         <td class="text-end">
-                            <a href="{% url 'book_update' book.pk %}" class="btn btn-sm btn-warning">Editar</a>
+                            <a href="{% url 'book_update' book.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a href="{% url 'book_delete' book.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">No hay libros registrados todavía.</td>
+                        <td colspan="6" class="text-center text-muted py-4">No hay libros registrados.</td>
                     </tr>
                 {% endfor %}
             </tbody>

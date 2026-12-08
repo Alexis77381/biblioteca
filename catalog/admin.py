@@ -18,4 +18,4 @@ class CategoryAdmin(admin.ModelAdmin):
 class BookAdmin(admin.ModelAdmin):
     list_display = ('id', 'title', 'author', 'category', 'price', 'stock')
     list_filter = ('category', 'author')
-    search_fields = ('title', 'author__name')
+    search_fields = ('title', 'author__name', 'category__name')
