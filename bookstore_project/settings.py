@@ -25,7 +25,10 @@ SECRET_KEY = 'django-insecure-y8x$fu=ue7*#_#j)ei(af7gi7u0kt1ffl3&zf_=u*0%q$@px2c
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get(
+    "DJANGO_ALLOWED_HOSTS",
+    "biblioteca-production-a636d57d.up.railway.app,.up.railway.app,localhost,127.0.0.1",
+).split(",")
 
 
 # Application definition
