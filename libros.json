@@ -1,0 +1,296 @@
+[
+{
+  "model": "catalog.author",
+  "pk": 1,
+  "fields": {
+    "name": "Horacio Quiroga",
+    "biography": ""
+  }
+},
+{
+  "model": "catalog.author",
+  "pk": 2,
+  "fields": {
+    "name": "Jorge Luis Borges",
+    "biography": ""
+  }
+},
+{
+  "model": "catalog.author",
+  "pk": 3,
+  "fields": {
+    "name": "Julio Cortázar",
+    "biography": ""
+  }
+},
+{
+  "model": "catalog.author",
+  "pk": 4,
+  "fields": {
+    "name": "Edgar Allan Poe",
+    "biography": ""
+  }
+},
+{
+  "model": "catalog.author",
+  "pk": 5,
+  "fields": {
+    "name": "Juan Rulfo",
+    "biography": ""
+  }
+},
+{
+  "model": "catalog.author",
+  "pk": 6,
+  "fields": {
+    "name": "Gabriel García Márquez",
+    "biography": ""
+  }
+},
+{
+  "model": "catalog.author",
+  "pk": 7,
+  "fields": {
+    "name": "Franz Kafka",
+    "biography": ""
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 1,
+  "fields": {
+    "name": "Novela"
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 2,
+  "fields": {
+    "name": "Realismo Mágico"
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 3,
+  "fields": {
+    "name": "Cuento"
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 4,
+  "fields": {
+    "name": "Clásicos"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 1,
+  "fields": {
+    "title": "El almohadón de plumas",
+    "author": 1,
+    "category": 1,
+    "price": "399.00",
+    "stock": 15,
+    "description": "libro",
+    "cover_image": "book_covers/descarga.webp",
+    "created_at": "2026-11-19T06:29:05.207Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 2,
+  "fields": {
+    "title": "La gallina degollada",
+    "author": 1,
+    "category": 3,
+    "price": "299.00",
+    "stock": 14,
+    "description": "libro",
+    "cover_image": "book_covers/OIP.webp",
+    "created_at": "2026-11-19T06:29:56.950Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 3,
+  "fields": {
+    "title": "El Aleph",
+    "author": 2,
+    "category": 4,
+    "price": "599.00",
+    "stock": 17,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_1.webp",
+    "created_at": "2026-11-19T06:32:12.079Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 4,
+  "fields": {
+    "title": "La biblioteca de Babel",
+    "author": 2,
+    "category": 2,
+    "price": "499.00",
+    "stock": 18,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_2.webp",
+    "created_at": "2026-11-19T06:34:20.405Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 5,
+  "fields": {
+    "title": "Continuidad de los parques",
+    "author": 3,
+    "category": 1,
+    "price": "399.00",
+    "stock": 16,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_3.webp",
+    "created_at": "2026-11-19T06:35:11.992Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 6,
+  "fields": {
+    "title": "Casa tomada",
+    "author": 3,
+    "category": 3,
+    "price": "299.00",
+    "stock": 19,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_4.webp",
+    "created_at": "2026-11-19T06:35:49.918Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 7,
+  "fields": {
+    "title": "La noche boca arriba",
+    "author": 3,
+    "category": 4,
+    "price": "599.00",
+    "stock": 20,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_5.webp",
+    "created_at": "2026-11-19T06:36:35.531Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 8,
+  "fields": {
+    "title": "El corazón delator",
+    "author": 4,
+    "category": 2,
+    "price": "399.00",
+    "stock": 18,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_6.webp",
+    "created_at": "2026-11-19T06:37:09.762Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 9,
+  "fields": {
+    "title": "El gato negro",
+    "author": 4,
+    "category": 1,
+    "price": "499.00",
+    "stock": 18,
+    "description": "libro",
+    "cover_image": "book_covers/61pZhYwoMDL._SY342_.jpg",
+    "created_at": "2026-11-19T06:38:03.683Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 10,
+  "fields": {
+    "title": "La caída de la Casa Usher",
+    "author": 4,
+    "category": 3,
+    "price": "799.00",
+    "stock": 16,
+    "description": "libro",
+    "cover_image": "book_covers/descarga_1.webp",
+    "created_at": "2026-11-19T06:38:52.492Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 11,
+  "fields": {
+    "title": "No oyes ladrar los perros",
+    "author": 5,
+    "category": 4,
+    "price": "699.00",
+    "stock": 19,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_7.webp",
+    "created_at": "2026-11-19T06:39:39.163Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 12,
+  "fields": {
+    "title": "¡Diles que no me maten!",
+    "author": 5,
+    "category": 2,
+    "price": "299.00",
+    "stock": 17,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_8.webp",
+    "created_at": "2026-11-19T06:40:19.806Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 13,
+  "fields": {
+    "title": "Un señor muy viejo con unas alas enormes",
+    "author": 6,
+    "category": 1,
+    "price": "499.00",
+    "stock": 17,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_9.webp",
+    "created_at": "2026-11-19T06:40:52.420Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 14,
+  "fields": {
+    "title": "La luz es como el agua",
+    "author": 6,
+    "category": 3,
+    "price": "199.00",
+    "stock": 28,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_10.webp",
+    "created_at": "2026-11-19T06:41:30.459Z"
+  }
+},
+{
+  "model": "catalog.book",
+  "pk": 15,
+  "fields": {
+    "title": "La metamorfosis",
+    "author": 7,
+    "category": 4,
+    "price": "399.00",
+    "stock": 21,
+    "description": "libro",
+    "cover_image": "book_covers/OIP_11.webp",
+    "created_at": "2026-11-19T06:42:10.821Z"
+  }
+}
+]
