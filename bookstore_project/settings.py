@@ -12,7 +12,7 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
 
 ALLOWED_HOSTS = os.environ.get(
     "DJANGO_ALLOWED_HOSTS",
-    "biblioteca-production-a636d57d.up.railway.app,.up.railway.app,localhost,127.0.0.1",
+    "biblioteca-production-1666ff36.up.railway.app,.up.railway.app,localhost,127.0.0.1",
 ).split(",")
 
 INSTALLED_APPS = [
