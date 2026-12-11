@@ -62,7 +62,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "bookstore_project.wsgi.application"
+WSGI_APPLICATION = "bookstore_project.wsgi.application"\
+
 
 DATABASES = {
     "default": {
@@ -85,6 +86,8 @@ AUTH_PASSWORD_VALIDATORS = [
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
+LOGIN_REDIRECT_URL = "book_list"
+LOGOUT_REDIRECT_URL = "book_list"
 
 LANGUAGE_CODE = "es-mx"
 TIME_ZONE = "America/Tijuana"
