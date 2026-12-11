@@ -42,7 +42,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "tu_proyecto.urls"
+ROOT_URLCONF = "bookstore_project.urls"
 
 TEMPLATES = [
     {
@@ -59,7 +59,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "tu_proyecto.wsgi.application"
+WSGI_APPLICATION = "bookstore_project.wsgi.application"
 
 DATABASES = {
     "default": {
