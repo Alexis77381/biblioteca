@@ -16,6 +16,9 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
 ]
+CSRF_TRUSTED_ORIGINS = [
+    "https://biblioteca-production-1666ff36.up.railway.app",
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
